@@ -350,6 +350,13 @@
       <div class="kpi"><div class="label">所选区间峰值月</div><div class="value" id="kpi-peak"></div><div class="note" id="kpi-peak-note"></div></div>
     </section>
 
+    <section class="panel budget-panel" id="channel-performance">
+      <div class="panel-head"><div><h2>渠道经营观察｜费用与回款</h2><div class="hint">随顶部月份多选联动。回款为城市经理底表汇总；费用为渠道部门全品类费用。仅按双方均有数据的月份比较，非利润率或费用带来的因果回报。</div></div></div>
+      <div class="budget-kpis" id="channel-kpis"></div>
+      <div class="budget-decision" id="channel-note"></div>
+      <div class="matrix budget-table" id="channel-monthly"></div>
+    </section>
+
     <section class="panel budget-panel">
       <div class="panel-head">
         <div>
@@ -950,7 +957,27 @@
       document.getElementById("insight-1").textContent = "当前已接入固定额度，先看额度覆盖、额度内人数、超额人数与配置异常；额外增加额度留到部门看板进一步复盘。";
       document.getElementById("insight-2").textContent = "补充城市、路线、间夜和均价后，识别高频城市、高成本路线、住宿标准和跨区出行效率。";
       document.getElementById("insight-3").textContent = "渠道、AI课堂业务、客户成功部后续可与拜访、交付、客户维护和项目产出做费用产出匹配。";
+      renderChannelCollection();
       if (budgetData) renderBudget(months.filter((month) => selectedMonths.has(month)));
+    }
+
+    const channelCollections = [{"month":"1月","collection":2993558,"target":11394747,"reported":13,"people":14},{"month":"2月","collection":2321221,"target":2829520,"reported":13,"people":14},{"month":"3月","collection":2357668,"target":1715898,"reported":13,"people":14},{"month":"4月","collection":1677090,"target":1357359,"reported":13,"people":14},{"month":"5月","collection":1854098,"target":1709158,"reported":13,"people":14},{"month":"6月","collection":1556835,"target":2128795,"reported":13,"people":14},{"month":"7月","collection":13404425,"target":11394747,"reported":13,"people":14},{"month":"8月","collection":2534222,"target":3678573,"reported":14,"people":14},{"month":"9月","collection":2195776,"target":2839022,"reported":14,"people":14},{"month":"10月","collection":2549447,"target":2791701,"reported":14,"people":14},{"month":"11月","collection":null,"target":null,"reported":0,"people":14}];
+    function renderChannelCollection(){
+      const chosen=months.filter(m=>selectedMonths.has(m));
+      const selected=channelCollections.filter(r=>chosen.includes(r.month));
+      const covered=selected.filter(r=>r.collection!==null);
+      const pending=chosen.filter(m=>!covered.some(r=>r.month===m));
+      const collections=covered.reduce((s,r)=>s+r.collection,0);
+      const targetRows=covered.filter(r=>r.target!==null);
+      const targets=targetRows.reduce((s,r)=>s+r.target,0);
+      const matchedCollections=targetRows.reduce((s,r)=>s+r.collection,0);
+      const expense=m=>sum(records.filter(r=>r.dept==='渠道业务部'&&r.month===m));
+      const cost=covered.reduce((s,r)=>s+expense(r.month),0);
+      const fmt=n=>n===null?'待更新':budgetMoney(n);
+      const cards=[['渠道回款',covered.length?fmt(collections):'待更新','已覆盖：'+(covered.map(r=>r.month).join('、')||'无')],['同期回款目标',targetRows.length?fmt(targets):'待更新','只汇总已提供目标的对应月份'],['回款达成率',targets>0?pct(matchedCollections/targets*100):'—','同月份回款÷目标'],['同期渠道总费用',covered.length?fmt(cost):'—','差旅＋用车＋餐饮＋油卡充值'],['费用占回款比例',collections>0?pct(cost/collections*100):'—','同期渠道总费用÷回款']];
+      document.getElementById('channel-kpis').innerHTML=cards.map(([label,value,note])=>'<div class="budget-kpi"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></div>').join('');
+      document.getElementById('channel-note').textContent=(pending.length?pending.join('、')+'回款尚未提供，未按0处理，亦未将这些月份费用纳入费用占回款比例。':'所选月份回款已覆盖。')+' 管理建议：对回款未达目标且费用占比上升的月份，结合项目回款周期、拜访与业务进展复盘；不单凭比例评价部门或个人。';
+      document.getElementById('channel-monthly').innerHTML='<table><thead><tr><th>月份</th><th>渠道回款</th><th>回款目标</th><th>达成率</th><th>渠道总费用</th><th>费用占回款比例</th></tr></thead><tbody>'+selected.map(r=>'<tr><td>'+r.month+'</td><td>'+fmt(r.collection)+'</td><td>'+fmt(r.target)+'</td><td>'+(r.collection!==null&&r.target>0?pct(r.collection/r.target*100):'—')+'</td><td>'+fmt(expense(r.month))+'</td><td>'+(r.collection>0?pct(expense(r.month)/r.collection*100):'—')+'</td></tr>').join('')+'</tbody></table>';
     }
 
     let budgetData = null;
