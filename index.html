@@ -361,7 +361,7 @@
       <div class="panel-head">
         <div>
           <h2>固定额度执行与管理判断</h2>
-          <div class="hint">随顶部月份多选联动。固定额度合计＝差旅固定额度＋用车固定额度；5—7月、8—10月分别按对应配置周期额度÷3计算。</div>
+          <div class="hint">随顶部月份多选联动。固定额度合计＝差旅固定额度＋用车固定额度；5—7月、8—10月分别按对应配置周期额度÷3计算。11月已有人员额度沿用8—10月季度额度÷3；缺失按部门标准测算（非正式配置），明确0保留0；油卡不沿用。</div>
         </div>
       </div>
       <div class="budget-kpis" id="budget-kpis"></div>
@@ -1015,7 +1015,7 @@
       const tone = (rate) => rate > 1 ? "bad" : rate > 0.8 ? "warn" : "good";
       const cards = [
         { label: "油卡充值｜企业支付", value: budgetMoney(sum(allSelectedExpenseRecords.filter(r=>r.type==="油卡充值"))), note: "充值支出，单独列示，不纳入打车额度使用率", tone: "meal" },
-        { label: "油卡｜配置额度", value: selected.includes("10月") ? budgetMoney(10200) : "—", note: "10月13人，高瑞重复配置仅计一次；其他月份未提供", tone: "meal" },
+        { label: "油卡｜10月配置额度", value: selected.includes("10月") ? budgetMoney(10200) : "—", note: "10月13人，高瑞重复配置仅计一次；其他月份未提供", tone: "meal" },
         { label: "油卡｜10月使用率", value: selected.includes("10月") ? pct(sum(rawData.records.filter(r=>r.month==="10月" && r.type==="油卡充值"))/10200*100) : "—", note: "10月充值金额÷10月油卡额度", tone: "meal" },
         { label: "油卡｜10月剩余额度", value: selected.includes("10月") ? budgetMoney(10200-sum(rawData.records.filter(r=>r.month==="10月" && r.type==="油卡充值"))) : "—", note: "单独核算，不并入差旅或打车额度", tone: "meal" },
         { label: "整体｜全品类总费用", value: budgetMoney(allSpentTotal), note: "差旅＋用车＋餐饮＋油卡充值", tone: "" },
@@ -1023,11 +1023,11 @@
         { label: "整体｜固定额度合计", value: budgetMoney(fixedTotal), note: "差旅固定额度＋用车固定额度", tone: "" },
         { label: "整体｜使用率", value: pct(totalRate * 100), note: selectedLabel, tone: tone(totalRate) },
         { label: "差旅｜实际消费", value: budgetMoney(travelSpent), note: "酒店＋机票＋火车", tone: "" },
-        { label: "差旅｜固定额度", value: budgetMoney(travelQuota), note: "按对应配置周期额度÷3折算单月额度", tone: "" },
+        { label: "差旅｜固定额度", value: budgetMoney(travelQuota), note: "已有额度按配置周期折算；11月缺失按部门标准测算", tone: "" },
         { label: "差旅｜使用率", value: pct(travelRate * 100), note: "差旅实际 ÷ 差旅固定额度", tone: tone(travelRate) },
         { label: "差旅｜剩余额度", value: budgetMoney(travelQuota - travelSpent), note: "差旅固定额度减差旅实际", tone: "" },
         { label: "用车｜实际消费", value: budgetMoney(carSpent), note: "打车费用", tone: "" },
-        { label: "用车｜固定额度", value: budgetMoney(carQuota), note: "按对应配置周期额度÷3折算单月额度", tone: "" },
+        { label: "用车｜固定额度", value: budgetMoney(carQuota), note: "已有额度按配置周期折算；11月缺失按部门标准测算", tone: "" },
         { label: "用车｜使用率", value: pct(carRate * 100), note: "用车实际 ÷ 用车固定额度", tone: tone(carRate) },
         { label: "用车｜剩余额度", value: budgetMoney(carQuota - carSpent), note: "用车固定额度减用车实际", tone: "" },
         { label: "餐饮｜实际消费", value: budgetMoney(mealSpent), note: "目前无固定额度，单独观察，不纳入差旅＋用车使用率", tone: "meal" },
